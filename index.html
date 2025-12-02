@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Acompanhamento Cívico - Palmas/PR</title>
+    <!-- Carregando Tailwind CSS para estilização moderna e responsiva -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Configuração de Fonte padrão */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f7f7f7;
+        }
+        /* Estilos customizados para o layout de cards */
+        .action-card {
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .action-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+    </style>
+</head>
+<body class="p-4 sm:p-8">
+    <div class="max-w-4xl mx-auto bg-white shadow-xl rounded-2xl overflow-hidden">
+        
+        <!-- Cabeçalho -->
+        <header class="bg-blue-600 text-white p-6 md:p-8">
+            <h1 class="text-3xl font-extrabold mb-1">Palmas Cidadã</h1>
+            <p class="text-blue-100 text-lg">Acompanhe as Leis e Ações do Executivo e Legislativo Municipal</p>
+        </header>
+
+        <!-- Filtros -->
+        <div class="p-6 md:p-8 border-b border-gray-100">
+            <h2 class="text-xl font-semibold text-gray-800 mb-4">Filtrar Ações</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                
+                <!-- Filtro por Poder -->
+                <div>
+                    <label for="branch-select" class="block text-sm font-medium text-gray-700 mb-1">Poder</label>
+                    <select id="branch-select" class="w-full p-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 transition duration-150">
+                        <option value="Todos">Todos</option>
+                        <option value="Executivo">Executivo Municipal</option>
+                        <option value="Legislativo">Legislativo (Câmara)</option>
+                    </select>
+                </div>
+
+                <!-- Filtro por Área -->
+                <div>
+                    <label for="area-select" class="block text-sm font-medium text-gray-700 mb-1">Área Temática</label>
+                    <select id="area-select" class="w-full p-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 transition duration-150">
+                        <option value="Todas">Todas as Áreas</option>
+                        <!-- Opções preenchidas via JS -->
+                    </select>
+                </div>
+
+                <!-- Filtro por Bairro -->
+                <div>
+                    <label for="neighborhood-select" class="block text-sm font-medium text-gray-700 mb-1">Bairro/Localidade</label>
+                    <select id="neighborhood-select" class="w-full p-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 transition duration-150">
+                        <option value="Todos">Todos os Bairros</option>
+                        <!-- Opções preenchidas via JS -->
+                    </select>
+                </div>
+            </div>
+
+            <p id="result-count" class="mt-4 text-sm text-gray-600"></p>
+        </div>
+
+        <!-- Lista de Resultados -->
+        <div id="actions-list" class="p-6 md:p-8 grid grid-cols-1 gap-6">
+            <!-- Cards de Ação serão inseridos aqui pelo JavaScript -->
+        </div>
+
+    </div>
+
+    <script>
+        // Dados Fictícios Coerentes para Palmas/PR
+        // A fonte original de dados em um App Script real viria de uma planilha (Google Sheet) ou de um banco de dados.
+        const allActions = [
+            {
+                id: 1,
+                branch: 'Executivo',
+                type: 'Ação',
+                area: 'Saúde',
+                neighborhood: 'Santa Cruz', // Antigo 'Centro'
+                description: 'Início da Campanha de Vacinação anual contra a Gripe em todas as Unidades Básicas de Saúde (UBS).',
+                date: '2025-10-05'
+            },
+            {
+                id: 2,
+                branch: 'Legislativo',
+                type: 'Lei',
+                area: 'Urbanismo',
+                neighborhood: 'São Sebastião', // Mantido
+                description: 'Lei Municipal N° 123/2025 que institui o Plano de Arborização Urbana e manejo de espécies nativas.',
+                date: '2025-09-28'
+            },
+            {
+                id: 3,
+                branch: 'Executivo',
+                type: 'Investimento',
+                area: 'Educação',
+                neighborhood: 'Hípica', // Antigo 'Bosque das Grevilhas'
+                description: 'Publicado edital para licitação de novas carteiras e equipamentos de informática para a Escola Municipal da Hípica.',
+                date: '2025-10-10'
+            },
+            {
+                id: 4,
+                branch: 'Executivo',
+                type: 'Ação',
+                area: 'Comércio',
+                neighborhood: 'Santa Cruz', // Antigo 'Centro'
+                description: 'Lançamento do programa "Palmas Empreendedora", oferecendo microcrédito e consultoria gratuita para MEIs locais.',
+                date: '2025-10-01'
+            },
+            {
+                id: 5,
+                branch: 'Legislativo',
+                type: 'Moção',
+                area: 'Cultura',
+                neighborhood: 'Lagoão', // Mantido
+                description: 'Moção de Aplausos aprovada para o Grupo de Teatro Comunitário do Lagoão pelo festival regional de arte.',
+                date: '2025-09-20'
+            },
+            {
+                id: 6,
+                branch: 'Executivo',
+                type: 'Investimento',
+                area: 'Infraestrutura',
+                neighborhood: 'São Francisco', // Mantido
+                description: 'Conclusão da obra de pavimentação asfáltica e drenagem na Rua das Hortênsias, melhorando o acesso ao bairro.',
+                date: '2025-10-12'
+            },
+            {
+                id: 7,
+                branch: 'Legislativo',
+                type: 'Lei',
+                area: 'Meio Ambiente',
+                neighborhood: 'Todos',
+                description: 'Lei que exige a coleta seletiva de resíduos sólidos em condomínios e estabelecimentos comerciais de grande porte.',
+                date: '2025-09-01'
+            },
+            {
+                id: 8,
+                branch: 'Executivo',
+                type: 'Ação',
+                area: 'Saúde',
+                neighborhood: 'São Sebastião', // Mantido
+                description: 'Mutirão de Oftalmologia na UBS São Sebastião, com consultas gratuitas e distribuição de óculos.',
+                date: '2025-10-15'
+            },
+            {
+                id: 9,
+                branch: 'Legislativo',
+                type: 'Indicação',
+                area: 'Educação',
+                neighborhood: 'Alto da Glória', // Antigo 'Núcleo Rio Branco'
+                description: 'Indicação ao Executivo para instalação de cobertura na quadra poliesportiva da Escola no Alto da Glória.',
+                date: '2025-10-08'
+            },
+            {
+                id: 10,
+                branch: 'Executivo',
+                type: 'Ação',
+                area: 'Comércio',
+                neighborhood: 'Lagoão', // Mantido
+                description: 'Feira de Produtores Rurais e Artesãos realizada na Praça Central do Lagoão, fomentando a economia local.',
+                date: '2025-10-14'
+            },
+            // Ações atualizadas com os novos bairros
+            {
+                id: 11,
+                branch: 'Legislativo',
+                type: 'Projeto de Lei',
+                area: 'Esporte',
+                neighborhood: 'Santuário', // Antigo 'Rocio'
+                description: 'Projeto de Lei para criação do Fundo Municipal de Incentivo ao Esporte Amador, focado em escolinhas de base.',
+                date: '2025-10-20'
+            },
+            {
+                id: 12,
+                branch: 'Executivo',
+                type: 'Investimento',
+                area: 'Esporte',
+                neighborhood: 'Divino', // Antigo 'Jardim América'
+                description: 'Início da revitalização completa da Praça Central do Divino, incluindo nova quadra de areia e iluminação LED.',
+                date: '2025-10-25'
+            },
+            {
+                id: 13,
+                branch: 'Executivo',
+                type: 'Ação',
+                area: 'Cultura',
+                neighborhood: 'Todos',
+                description: 'Abertura do Edital para a Lei Municipal de Incentivo à Cultura, com foco em artistas locais.',
+                date: '2025-10-28'
+            },
+            {
+                id: 14,
+                branch: 'Legislativo',
+                type: 'Audiência Pública',
+                area: 'Urbanismo',
+                neighborhood: 'Klubegi', // Antigo 'Monjolinho'
+                description: 'Convocação de Audiência Pública para debater a regularização fundiária na região do Klubegi.',
+                date: '2025-11-01'
+            },
+            {
+                id: 15,
+                branch: 'Executivo',
+                type: 'Ação',
+                area: 'Saúde',
+                neighborhood: 'Caldeiras', // Mantido
+                description: 'Instalação de farmácia itinerante no bairro Caldeiras, facilitando o acesso a medicamentos essenciais.',
+                date: '2025-11-05'
+            },
+            {
+                id: 16,
+                branch: 'Executivo',
+                type: 'Ação',
+                area: 'Meio Ambiente',
+                neighborhood: 'Alto da Glória', // Antigo 'Núcleo Rio Branco'
+                description: 'Entrega de 500 mudas nativas para plantio em residências e áreas verdes do Alto da Glória.',
+                date: '2025-11-10'
+            },
+            {
+                id: 17,
+                branch: 'Legislativo',
+                type: 'Requerimento',
+                area: 'Infraestrutura',
+                neighborhood: 'São Sebastião', // Mantido
+                description: 'Requerimento solicitando informações sobre o cronograma de manutenção de bocas de lobo no bairro.',
+                date: '2025-11-15'
+            }
+        ];
+
+        // Referências aos elementos DOM
+        const branchSelect = document.getElementById('branch-select');
+        const areaSelect = document.getElementById('area-select');
+        const neighborhoodSelect = document.getElementById('neighborhood-select');
+        const actionsList = document.getElementById('actions-list');
+        const resultCount = document.getElementById('result-count');
+
+        /**
+         * Extrai valores únicos para preencher os filtros.
+         * @param {string} key A chave do objeto a ser extraída (ex: 'area').
+         * @returns {string[]} Array de valores únicos.
+         */
+        function getUniqueValues(key) {
+            const values = allActions.map(action => action[key]);
+            return [...new Set(values)].sort();
+        }
+
+        /**
+         * Preenche os dropdowns de filtro com as opções únicas dos dados.
+         */
+        function populateFilters() {
+            const areas = getUniqueValues('area');
+            const neighborhoods = getUniqueValues('neighborhood');
+
+            // Limpa e preenche Filtro de Área
+            areaSelect.innerHTML = '<option value="Todas">Todas as Áreas</option>';
+            areas.forEach(area => {
+                const option = document.createElement('option');
+                option.value = area;
+                option.textContent = area;
+                areaSelect.appendChild(option);
+            });
+
+            // Limpa e preenche Filtro de Bairro
+            neighborhoodSelect.innerHTML = '<option value="Todos">Todos os Bairros</option>';
+            neighborhoods.forEach(neighborhood => {
+                const option = document.createElement('option');
+                option.value = neighborhood;
+                option.textContent = neighborhood;
+                neighborhoodSelect.appendChild(option);
+            });
+        }
+
+        /**
+         * Filtra as ações com base nas seleções do usuário.
+         * @returns {object[]} Array de ações filtradas.
+         */
+        function filterActions() {
+            const selectedBranch = branchSelect.value;
+            const selectedArea = areaSelect.value;
+            const selectedNeighborhood = neighborhoodSelect.value;
+
+            return allActions.filter(action => {
+                const matchesBranch = selectedBranch === 'Todos' || action.branch === selectedBranch;
+                const matchesArea = selectedArea === 'Todas' || action.area === selectedArea;
+                // O filtro de bairro agora verifica se a ação é para um bairro específico OU se é para 'Todos'
+                const matchesNeighborhood = selectedNeighborhood === 'Todos' || action.neighborhood === selectedNeighborhood || action.neighborhood === 'Todos';
+                
+                return matchesBranch && matchesArea && matchesNeighborhood;
+            });
+        }
+
+        /**
+         * Cria o HTML para exibir uma única ação.
+         * @param {object} action O objeto da ação.
+         * @returns {string} O HTML do card de ação.
+         */
+        function createActionCard(action) {
+            // Define cores baseadas no poder
+            const branchColor = action.branch === 'Executivo' ? 'bg-green-500' : 'bg-orange-500';
+            const branchTextColor = action.branch === 'Executivo' ? 'text-green-700' : 'text-orange-700';
+
+            return `
+                <div class="action-card bg-gray-50 p-5 rounded-xl border border-gray-200 shadow-sm">
+                    <div class="flex justify-between items-start mb-3">
+                        <!-- Tipo e Poder -->
+                        <span class="inline-flex items-center px-3 py-1 text-xs font-semibold rounded-full ${branchColor} text-white">
+                            ${action.branch}
+                        </span>
+                        <span class="text-sm font-medium ${branchTextColor} bg-gray-200 px-3 py-1 rounded-full">
+                            ${action.type}
+                        </span>
+                    </div>
+
+                    <!-- Data e Bairro -->
+                    <p class="text-xs text-gray-500 mb-2">
+                        <span class="font-bold mr-2">Data:</span> ${new Date(action.date).toLocaleDateString('pt-BR')}
+                        <span class="ml-4 font-bold mr-2">Bairro:</span> ${action.neighborhood}
+                    </p>
+
+                    <!-- Área Temática -->
+                    <h3 class="text-lg font-semibold text-blue-600 mb-2">${action.area}</h3>
+                    
+                    <!-- Descrição da Ação/Lei -->
+                    <p class="text-gray-700 leading-relaxed">${action.description}</p>
+                </div>
+            `;
+        }
+
+        /**
+         * Renderiza as ações filtradas na lista de resultados.
+         */
+        function renderActions() {
+            const filteredActions = filterActions();
+            actionsList.innerHTML = ''; // Limpa resultados anteriores
+
+            if (filteredActions.length === 0) {
+                actionsList.innerHTML = `
+                    <p class="text-center text-gray-500 p-8 col-span-1">
+                        Nenhuma ação encontrada para os filtros selecionados. Tente outras combinações.
+                    </p>
+                `;
+                resultCount.textContent = '0 resultados encontrados.';
+            } else {
+                filteredActions.forEach(action => {
+                    const cardHtml = createActionCard(action);
+                    actionsList.insertAdjacentHTML('beforeend', cardHtml);
+                });
+                resultCount.textContent = `${filteredActions.length} resultado(s) encontrado(s).`;
+            }
+        }
+
+        // Adiciona event listeners aos filtros
+        branchSelect.addEventListener('change', renderActions);
+        areaSelect.addEventListener('change', renderActions);
+        neighborhoodSelect.addEventListener('change', renderActions);
+
+        // Inicialização: Preenche os filtros e exibe todas as ações na carga
+        document.addEventListener('DOMContentLoaded', () => {
+            populateFilters();
+            renderActions();
+        });
+    </script>
+</body>
+</html>
